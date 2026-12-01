@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sales Data Analyzer</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #101820;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #243447;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 650px;
+            margin: auto;
+        }
+
+        input {
+            padding: 12px;
+            margin: 8px;
+            width: 80%;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            padding: 12px;
+            background: #00d9ff;
+            border: none;
+            border-radius: 6px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid white;
+            padding: 10px;
+        }
+
+        th {
+            color: #00d9ff;
+        }
+
+        #results {
+            line-height: 2;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Sales Data Analyzer</h1>
+
+    <input id="product" placeholder="Product name">
+
+    <input id="sales" type="number" placeholder="Sales amount">
+
+    <br>
+
+    <button onclick="addSale()">Add Sale</button>
+    <button onclick="analyze()">Analyze Sales</button>
+
+    <h2>Sales Records</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Sales</th>
+            </tr>
+        </thead>
+
+        <tbody id="records"></tbody>
+    </table>
+
+    <div id="results"></div>
+
+</div>
+
+<script>
+
+let data = [];
+
+function addSale() {
+
+    let product = document.getElementById("product").value.trim();
+
+    let sales = Number(document.getElementById("sales").value);
+
+    if (!product || document.getElementById("sales").value === "" ||
+        !Number.isFinite(sales) || sales < 0) {
+
+        alert("Enter a product and a valid sales amount!");
+        return;
+    }
+
+    data.push({
+        product: product,
+        sales: sales
+    });
+
+    document.getElementById("product").value = "";
+    document.getElementById("sales").value = "";
+
+    displayData();
+}
+
+function displayData() {
+
+    let output = "";
+
+    data.forEach(item => {
+
+        output += `
+            <tr>
+                <td>${escapeHTML(item.product)}</td>
+                <td>${item.sales}</td>
+            </tr>
+        `;
+
+    });
+
+    document.getElementById("records").innerHTML = output;
+}
+
+function escapeHTML(text) {
+    return text.replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+function analyze() {
+
+    if (data.length === 0) {
+        alert("Add sales records first!");
+        return;
+    }
+
+    let values = data.map(item => item.sales);
+
+    let total = values.reduce((a, b) => a + b, 0);
+
+    let average = total / values.length;
+
+    let highest = Math.max(...values);
+
+    let lowest = Math.min(...values);
+
+    document.getElementById("results").innerHTML = `
+        <h2>Sales Analysis</h2>
+
+        Total Sales: ₹${total.toFixed(2)}<br>
+
+        Average Sales: ₹${average.toFixed(2)}<br>
+
+        Highest Sale: ₹${highest.toFixed(2)}<br>
+
+        Lowest Sale: ₹${lowest.toFixed(2)}<br>
+
+        Total Records: ${data.length}
+    `;
+}
+
+</script>
+
+</body>
+</html>
