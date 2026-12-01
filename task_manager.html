@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Daily Task Manager</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #101820;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #243447;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 550px;
+            margin: auto;
+        }
+
+        input {
+            padding: 12px;
+            width: 70%;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            padding: 10px;
+            margin: 5px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #00d9ff;
+        }
+
+        .task {
+            background: #34495e;
+            padding: 12px;
+            margin: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .completed {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Daily Task Manager</h1>
+
+    <input id="taskInput" placeholder="Enter your task">
+
+    <button onclick="addTask()">Add</button>
+
+    <h2>My Tasks</h2>
+
+    <div id="taskList"></div>
+
+    <h3 id="summary"></h3>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(
+    localStorage.getItem("myTasks") || "[]"
+);
+
+function saveTasks() {
+    localStorage.setItem(
+        "myTasks",
+        JSON.stringify(tasks)
+    );
+}
+
+function addTask() {
+
+    let input = document.getElementById("taskInput");
+    let text = input.value.trim();
+
+    if (text === "") {
+        alert("Please enter a task!");
+        return;
+    }
+
+    tasks.push({
+        text: text,
+        completed: false
+    });
+
+    input.value = "";
+
+    saveTasks();
+    displayTasks();
+}
+
+function completeTask(index) {
+
+    tasks[index].completed = !tasks[index].completed;
+
+    saveTasks();
+    displayTasks();
+}
+
+function deleteTask(index) {
+
+    tasks.splice(index, 1);
+
+    saveTasks();
+    displayTasks();
+}
+
+function displayTasks() {
+
+    let output = "";
+
+    tasks.forEach((task, index) => {
+
+        output += `
+            <div class="task">
+
+                <span class="${task.completed ? 'completed' : ''}">
+                    ${escapeHTML(task.text)}
+                </span>
+
+                <div>
+                    <button onclick="completeTask(${index})">
+                        ✓
+                    </button>
+
+                    <button onclick="deleteTask(${index})">
+                        X
+                    </button>
+                </div>
+
+            </div>
+        `;
+
+    });
+
+    document.getElementById("taskList").innerHTML =
+        output || "No tasks added yet.";
+
+    let completed = tasks.filter(t => t.completed).length;
+
+    document.getElementById("summary").innerText =
+        "Completed: " + completed +
+        " | Remaining: " + (tasks.length - completed);
+}
+
+function escapeHTML(text) {
+    return text.replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+displayTasks();
+
+</script>
+
+</body>
+</html>
