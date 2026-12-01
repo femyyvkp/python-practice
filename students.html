@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Registration</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #101820;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #243447;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 450px;
+            margin: auto;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 8px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            padding: 10px 20px;
+            background: #00d9ff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .student {
+            background: #34495e;
+            padding: 10px;
+            margin: 10px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Student Registration</h1>
+
+    <input id="name" placeholder="Student Name">
+    <input id="age" type="number" placeholder="Age">
+    <input id="course" placeholder="Course">
+
+    <button onclick="addStudent()">Add Student</button>
+
+    <h2>Student Records</h2>
+
+    <div id="records"></div>
+
+</div>
+
+<script>
+
+let students = JSON.parse(
+    localStorage.getItem("students") || "[]"
+);
+
+function displayStudents() {
+
+    let output = "";
+
+    students.forEach((student, index) => {
+
+        output += `
+        <div class="student">
+            <p>Name: ${student.name}</p>
+            <p>Age: ${student.age}</p>
+            <p>Course: ${student.course}</p>
+
+            <button onclick="deleteStudent(${index})">
+                Delete
+            </button>
+        </div>
+        `;
+
+    });
+
+    document.getElementById("records").innerHTML =
+        output || "No student records yet.";
+}
+
+function addStudent() {
+
+    let name = document.getElementById("name").value.trim();
+    let age = document.getElementById("age").value;
+    let course = document.getElementById("course").value.trim();
+
+    if (!name || !age || !course) {
+        alert("Please fill all fields!");
+        return;
+    }
+
+    students.push({
+        name: name,
+        age: age,
+        course: course
+    });
+
+    localStorage.setItem(
+        "students",
+        JSON.stringify(students)
+    );
+
+    document.getElementById("name").value = "";
+    document.getElementById("age").value = "";
+    document.getElementById("course").value = "";
+
+    displayStudents();
+}
+
+function deleteStudent(index) {
+
+    students.splice(index, 1);
+
+    localStorage.setItem(
+        "students",
+        JSON.stringify(students)
+    );
+
+    displayStudents();
+}
+
+displayStudents();
+
+</script>
+
+</body>
+</html>
