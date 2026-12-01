@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sales Dashboard</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #101820;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #243447;
+            padding: 20px;
+            border-radius: 15px;
+            max-width: 700px;
+            margin: auto;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            width: 40%;
+        }
+
+        button {
+            padding: 12px;
+            background: #00d9ff;
+            border: none;
+            border-radius: 6px;
+            margin: 8px;
+        }
+
+        .chart {
+            background: white;
+            padding: 10px;
+            margin: 20px 0;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>📊 Sales Dashboard</h1>
+
+    <h3>Add Sales Data</h3>
+
+    <input id="product" placeholder="Product name">
+
+    <input id="amount" type="number" placeholder="Sales amount">
+
+    <br>
+
+    <button onclick="addData()">Add Product</button>
+
+    <h2>Sales Records</h2>
+
+    <div id="records"></div>
+
+    <h2>Bar Chart</h2>
+    <div class="chart">
+        <canvas id="barChart"></canvas>
+    </div>
+
+    <h2>Pie Chart</h2>
+    <div class="chart">
+        <canvas id="pieChart"></canvas>
+    </div>
+
+</div>
+
+<script>
+
+let products = ["Laptop", "Mobile", "Tablet", "Headphones"];
+let sales = [50000, 30000, 20000, 10000];
+
+let barChart;
+let pieChart;
+
+function addData() {
+
+    let product = document.getElementById("product").value.trim();
+    let amountInput = document.getElementById("amount").value;
+    let amount = Number(amountInput);
+
+    if (!product || amountInput === "" ||
+        !Number.isFinite(amount) || amount < 0) {
+        alert("Enter valid product and sales amount!");
+        return;
+    }
+
+    products.push(product);
+    sales.push(amount);
+
+    document.getElementById("product").value = "";
+    document.getElementById("amount").value = "";
+
+    updateDashboard();
+}
+
+function updateDashboard() {
+
+    document.getElementById("records").innerHTML =
+        products.map((p, i) =>
+            `<p>${p}: ₹${sales[i]}</p>`
+        ).join("");
+
+    if (barChart) barChart.destroy();
+    if (pieChart) pieChart.destroy();
+
+    barChart = new Chart(
+        document.getElementById("barChart"),
+        {
+            type: "bar",
+            data: {
+                labels: products,
+                datasets: [{
+                    label: "Sales",
+                    data: sales
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        }
+    );
+
+    pieChart = new Chart(
+        document.getElementById("pieChart"),
+        {
+            type: "pie",
+            data: {
+                labels: products,
+                datasets: [{
+                    data: sales
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        }
+    );
+}
+
+updateDashboard();
+
+</script>
+
+</body>
+</html>
