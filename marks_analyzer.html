@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Marks Analyzer</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #101820;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        .container {
+            background: #243447;
+            padding: 25px;
+            border-radius: 15px;
+            max-width: 500px;
+            margin: auto;
+        }
+
+        input {
+            padding: 12px;
+            width: 80%;
+            margin: 10px;
+            border-radius: 6px;
+            border: none;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #00d9ff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 20px;
+            line-height: 2;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Student Marks Analyzer</h1>
+
+    <p>Enter marks separated by commas.</p>
+
+    <input
+        id="marks"
+        placeholder="Example: 85, 90, 75, 60, 95"
+    >
+
+    <br>
+
+    <button onclick="analyzeMarks()">Analyze Marks</button>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+
+function analyzeMarks() {
+
+    let input = document.getElementById("marks").value;
+
+    let marks = input.split(",").map(Number);
+
+    if (
+        !input.trim() ||
+        marks.some(m => !Number.isFinite(m) || m < 0 || m > 100)
+    ) {
+        document.getElementById("result").innerHTML =
+            "Please enter valid marks between 0 and 100.";
+        return;
+    }
+
+    let total = marks.reduce((a, b) => a + b, 0);
+
+    let average = total / marks.length;
+
+    let highest = Math.max(...marks);
+
+    let lowest = Math.min(...marks);
+
+    let variance = marks.reduce(
+        (sum, m) => sum + (m - average) ** 2, 0
+    ) / marks.length;
+
+    let standardDeviation = Math.sqrt(variance);
+
+    document.getElementById("result").innerHTML = `
+        <h2>Analysis Results</h2>
+        Total Marks: ${total}<br>
+        Average: ${average.toFixed(2)}<br>
+        Highest: ${highest}<br>
+        Lowest: ${lowest}<br>
+        Standard Deviation: ${standardDeviation.toFixed(2)}
+    `;
+}
+
+</script>
+
+</body>
+</html>
